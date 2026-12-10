@@ -35,6 +35,17 @@ domain_type(adb_shell_t)
 ########################################
 
 allow adbd_t self:capability sys_resource;
+# net_admin is for SO_SNDBUFFORCE
+dontaudit adbd_t self:capability net_admin;
+# interrupt and wait for the USB worker thread when the connection stops
+allow adbd_t self:process { signal signull };
+# sd_notify()
+allow adbd_t self:unix_dgram_socket create_socket_perms;
+
+# hang up the shell when its client goes away
+allow adbd_t adb_shell_t:process { sigkill signal };
+
+auth_use_nsswitch(adbd_t)
 
 corecmd_search_bin(adbd_t)
 dev_rw_usbfs(adbd_t)
@@ -49,6 +60,7 @@ term_use_ptmx(adbd_t)
 optional_policy(`
 	tunable_policy(`adb_unconfined_shell',`
 		unconfined_shell_domtrans(adbd_t)
+		unconfined_signal(adbd_t)
 	',`
 		corecmd_shell_domtrans(adbd_t, adb_shell_t)
 	')
