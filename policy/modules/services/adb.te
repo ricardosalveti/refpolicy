@@ -77,6 +77,10 @@ allow adb_shell_t self:process { setpgid signal };
 allow adb_shell_t self:fifo_file rw_inherited_fifo_file_perms;
 
 allow adb_shell_t adbd_t:fd use;
+# stdio of "adb shell <command>" is a socketpair created by adbd
+allow adb_shell_t adbd_t:unix_stream_socket { getattr ioctl read write };
+
+auth_use_nsswitch(adb_shell_t)
 
 corecmd_exec_bin(adb_shell_t)
 corecmd_shell_entry_type(adb_shell_t)
@@ -108,7 +112,7 @@ logging_read_generic_logs(adb_shell_t)
 logging_rw_generic_log_dirs(adb_shell_t)
 logging_search_logs(adb_shell_t)
 
-seutil_read_config(adb_shell_t)
+seutil_libselinux_linked(adb_shell_t)
 
 term_use_generic_ptys(adb_shell_t)
 term_use_ptmx(adb_shell_t)
